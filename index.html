@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flytta e-posten till Microsoft 365</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2/dist/tabler-icons.min.css">
+<style>
+  :root{
+    --accent:#3b82f6;
+    --accent-dark:#1d4ed8;
+    --accent-tint:#eaf1fe;
+    --success:#16a34a;
+    --success-tint:#e9f7ee;
+    --bg:#f5f6f8;
+    --card:#ffffff;
+    --border:#e3e6ec;
+    --text:#1c2230;
+    --text2:#5b6472;
+    --text3:#98a0ac;
+    --radius-lg:16px;
+    --radius-md:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.55;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:32px 20px 80px;}
+  header{margin-bottom:28px;}
+  .eyebrow{font-size:13px;font-weight:600;color:var(--accent-dark);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px;}
+  h1{font-size:26px;font-weight:600;margin:0 0 8px;letter-spacing:-.01em;}
+  .sub{color:var(--text2);font-size:15px;margin:0;}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;margin-bottom:20px;}
+
+  /* Setup card */
+  #setup-card label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px;}
+  #setup-card input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);font-size:15px;font-family:inherit;}
+  #setup-card .row{display:flex;gap:10px;margin-top:12px;}
+  #setup-card button.primary{background:var(--accent);color:#fff;border:none;padding:10px 18px;border-radius:var(--radius-md);font-size:14px;font-weight:600;cursor:pointer;}
+  #setup-card button.primary:hover{background:var(--accent-dark);}
+  .link-block{margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+  .link-row{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .link-row input{flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-md);font-size:13px;color:var(--text2);background:var(--bg);font-family:inherit;}
+  .link-row button{border:1px solid var(--border);background:var(--card);padding:8px 12px;border-radius:var(--radius-md);font-size:13px;cursor:pointer;white-space:nowrap;}
+  .link-row button:hover{background:var(--accent-tint);border-color:var(--accent);}
+  .link-label{font-size:13px;font-weight:600;margin-top:14px;}
+  .link-hint{font-size:12.5px;color:var(--text3);margin-top:2px;}
+
+  /* Agency banner */
+  #agency-banner{display:none;align-items:center;gap:10px;background:var(--accent-tint);color:var(--accent-dark);border-radius:var(--radius-lg);padding:12px 16px;margin-bottom:20px;font-size:14px;}
+
+  /* Progress */
+  .progress-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
+  #progress-label{font-size:14px;color:var(--text2);}
+  #updated-label{font-size:12.5px;color:var(--text3);}
+  .bar-track{height:8px;background:var(--accent-tint);border-radius:8px;overflow:hidden;margin-bottom:24px;}
+  .bar-fill{height:100%;width:0%;background:var(--accent);transition:width .25s ease;}
+
+  #done-banner{display:none;align-items:center;gap:10px;background:var(--success-tint);color:var(--success);border-radius:var(--radius-lg);padding:12px 16px;margin-bottom:20px;font-size:14px;}
+
+  /* Phases */
+  .phase{margin-bottom:22px;}
+  .phase-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;margin-bottom:8px;}
+  .phase-title i{font-size:18px;color:var(--accent);}
+  .phase-list{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+  .item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;}
+  .item:last-child{border-bottom:none;}
+  .item.readonly{cursor:default;}
+  .item:hover:not(.readonly){background:#fafbfd;}
+  .check{flex-shrink:0;margin-top:2px;width:21px;height:21px;border-radius:50%;border:1.5px solid #c7cdd8;display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s;}
+  .check i{font-size:13px;color:#fff;display:none;}
+  .item.checked .check{background:var(--success);border-color:var(--success);}
+  .item.checked .check i{display:block;}
+  .item-body{flex:1;min-width:0;}
+  .item-title{font-size:14.5px;font-weight:500;}
+  .item.checked .item-title{color:var(--text3);}
+  .item-desc{font-size:13px;color:var(--text2);margin-top:2px;}
+  .item.checked .item-desc{color:var(--text3);}
+  .example-btn{margin-top:8px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--accent-dark);background:var(--accent-tint);border:none;padding:5px 10px;border-radius:20px;cursor:pointer;}
+  .example-btn:hover{background:#dbe8fd;}
+
+  .flow-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .flow-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px;}
+  .flow-from{background:var(--accent-tint);color:var(--accent-dark);}
+  .flow-to{background:#fdf1e2;color:#a15c00;}
+  .flow-arrow{font-size:14px;color:var(--text3);}
+  .done-tag{flex-shrink:0;font-size:12px;font-weight:600;color:var(--success);margin-top:2px;}
+
+  footer{font-size:12.5px;color:var(--text3);text-align:center;margin-top:30px;}
+
+  /* Modal */
+  #modal-overlay{display:none;position:fixed;inset:0;background:rgba(20,24,33,.5);z-index:50;align-items:center;justify-content:center;padding:20px;}
+  #modal-box{background:var(--card);border-radius:var(--radius-lg);max-width:460px;width:100%;padding:22px 24px;max-height:85vh;overflow:auto;}
+  #modal-box h3{font-size:16px;font-weight:600;margin:0 0 4px;}
+  #modal-box .modal-caption{font-size:13px;color:var(--text2);margin:0 0 14px;}
+  #modal-close{float:right;background:none;border:none;font-size:18px;color:var(--text3);cursor:pointer;}
+  .mock{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg);padding:14px;font-size:13px;}
+  .mock-field{margin-bottom:10px;}
+  .mock-field label{display:block;font-size:11.5px;color:var(--text2);margin-bottom:4px;}
+  .mock-field .val{background:#fff;border:1px solid var(--border);border-radius:6px;padding:7px 9px;color:var(--text);font-family:monospace;font-size:12.5px;}
+  .mock-btn{display:inline-block;margin-top:4px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:6px;}
+  .mock-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .mock-table th{text-align:left;color:var(--text2);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--border);}
+  .mock-table td{padding:5px 6px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--text);}
+  .mock-note{font-size:12px;color:var(--text3);margin-top:10px;}
+  .mock-toggle{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 10px;}
+  .mock-toggle .switch{width:32px;height:18px;background:var(--success);border-radius:20px;position:relative;flex-shrink:0;}
+  .mock-toggle .switch::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;background:#fff;border-radius:50%;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">E-postmigrering</p>
+    <h1>Flytta e-posten till Microsoft 365</h1>
+    <p class="sub">Så får ni igång mailen och alla Microsoft 365-funktioner för kunden.</p>
+  </header>
+
+  <div id="setup-card" class="card" style="display:none;">
+    <label for="kund-input">Kundens namn eller domän</label>
+    <input type="text" id="kund-input" placeholder="t.ex. Bolero Drinks">
+    <div class="row">
+      <button class="primary" id="create-links-btn">Skapa länkar</button>
+    </div>
+    <div class="link-block" id="link-block" style="display:none;">
+      <div class="link-label">Länk till kunden</div>
+      <div class="link-hint">Kunden bockar av själv, ingen inloggning behövs.</div>
+      <div class="link-row"><input type="text" id="customer-link" readonly><button data-copy="customer-link"><i class="ti ti-copy"></i></button></div>
+      <div class="link-label">Din uppföljningslänk</div>
+      <div class="link-hint">Läsläge – du ser kundens status live, utan att kunna ändra av misstag.</div>
+      <div class="link-row"><input type="text" id="agency-link" readonly><button data-copy="agency-link"><i class="ti ti-copy"></i></button></div>
+    </div>
+  </div>
+
+  <div id="agency-banner">
+    <i class="ti ti-eye"></i>
+    <span>Läsläge – du följer kundens checklista. <span id="updated-label"></span></span>
+  </div>
+
+  <div class="progress-top">
+    <div id="progress-label">0 av 16 klara</div>
+    <div id="updated-label-solo"></div>
+  </div>
+  <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+
+  <div id="done-banner"><i class="ti ti-circle-check"></i><span>Klart. Mailen går nu via Microsoft 365, och domänen/hemsidan hos one.com är orörd.</span></div>
+
+  <div id="phases"></div>
+
+  <footer>Länken sparar automatiskt allteftersom kryssrutorna bockas av.</footer>
+</div>
+
+<div id="modal-overlay">
+  <div id="modal-box">
+    <button id="modal-close"><i class="ti ti-x"></i></button>
+    <h3 id="modal-title"></h3>
+    <p class="modal-caption" id="modal-caption"></p>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+const PHASES = [
+  { icon:"ti-world", title:"Fas 1 – Bekräfta domänen", items:[
+    { id:"domain-login", t:"Logga in på admin.microsoft.com", d:"Använd kontot som redan är skapat hos Microsoft 365." },
+    { id:"domain-add", t:"Lägg till domänen i Microsoft 365", d:"Under Inställningar → Domäner → Lägg till domän. Skriv domänen exakt som den heter.", example:"domain-add" },
+    { id:"domain-verify", t:"Verifiera att domänen är din", d:"Klicka Verifiera i Microsoft 365 när posten är sparad hos one.com.", example:"domain-verify", flow:{from:"Microsoft 365 → Inställningar → Domäner", to:"one.com → DNS settings → DNS records"} }
+  ]},
+  { icon:"ti-users", title:"Fas 2 – Skapa mailkontona", items:[
+    { id:"user-create", t:"Skapa ett konto per person", d:"Använd exakt samma adresser som tidigare, t.ex. info@foretag.se. Då fortsätter allt som redan pekar mot adressen – som kontaktuppgifter på hemsidan – att fungera utan ändringar.", example:"user-create" },
+    { id:"user-license", t:"Koppla en licens till varje konto", d:"Utan en licens kan kontot varken skicka eller ta emot mail.", example:"user-license" }
+  ]},
+  { icon:"ti-mail-forward", title:"Fas 3 – Säkra den gamla e-posten", items:[
+    { id:"old-mail-check", t:"Kontrollera vad som finns i den gamla mailboxen", d:"Viktigt att veta: att peka om mailen till Microsoft 365 (Fas 4) tar bara hand om ny inkommande mail. Allt som redan ligger i brevlådan hos one.com ligger kvar där, orört, tills ni själva tar bort det eller säger upp tjänsten." },
+    { id:"old-mail-migrate", t:"Migrera det ni vill ha kvar till Microsoft 365", d:"Kalender, kontakter och uppgifter följer inte med automatiskt, bara mail.", example:"imap-settings", flow:{from:"one.com → serveruppgifter (imap.one.com)", to:"Microsoft 365 → Migration → IMAP migration"} }
+  ]},
+  { icon:"ti-server-2", title:"Fas 4 – Peka om mailen (hos one.com)", items:[
+    { id:"dns-open", t:"Öppna DNS-inställningarna hos one.com", d:"Kontrollpanelen → Avancerade inställningar → DNS settings → DNS records.", example:"dns-open" },
+    { id:"dns-fill", t:"Lägg in MX-, SPF- och autodiscover-posten", d:"Kopiera värdena exakt som Microsoft visar. Finns redan en gammal SPF-post från one.com ska den ersättas, inte dubbleras. Skickar kunden mail via andra tjänster (t.ex. nyhetsbrev eller ett CRM) kan SPF behöva kompletteras med fler avsändare.", example:"dns-fill", flow:{from:"Microsoft 365 → Inställningar → Domäner", to:"one.com → DNS settings → DNS records"} },
+    { id:"dkim-enable", t:"Aktivera DKIM och lägg in posterna", d:"Slås på i Microsoft Defender eller Exchange admin center. Microsoft visar därefter två CNAME-poster.", example:"dkim-enable", flow:{from:"Microsoft 365 Defender / Exchange admin center", to:"one.com → DNS settings → DNS records"} },
+    { id:"dmarc-add", t:"Lägg till en DMARC-post (rekommenderas)", d:"Skyddar mot att andra skickar mail som ser ut att komma från domänen. Kan skärpas senare när allt är verifierat.", example:"dmarc-add", flow:{to:"one.com → DNS settings → DNS records"} }
+  ]},
+  { icon:"ti-clock-check", title:"Fas 5 – Testa och kom igång", items:[
+    { id:"wait-dns", t:"Vänta på att ändringen sprids", d:"Kan ta allt från 15 minuter upp till 48 timmar, oftast under en timme." },
+    { id:"test-mail", t:"Testa mailen", d:"Skicka och ta emot ett mail till och från en extern adress." },
+    { id:"test-apps", t:"Logga in i Outlook, Teams och OneDrive", d:"Kontrollera att kontot fungerar i webbläsaren, på dator och i mobilen." },
+    { id:"test-office", t:"Kontrollera Office-apparna", d:"Word, Excel och PowerPoint ska gå att öppna och logga in i, både i webbläsaren och som skrivbordsappar om de används." },
+    { id:"old-cancel", t:"Avsluta den gamla e-posttjänsten hos one.com", d:"Vänta med det här tills ni är säkra på att allt viktigt är migrerat eller inte behövs längre – när tjänsten sägs upp försvinner det som eventuellt blev kvar där. Säg bara upp mail-delen (Exchange/Office 365), inte hela one.com-kontot." }
+  ]}
+];
+
+const EXAMPLES = {
+  "domain-add": {
+    title: "Lägg till domän",
+    caption: "Ungefär så här ser rutan ut i Microsoft 365 admin center.",
+    render: () => `
+      <div class="mock">
+        <div class="mock-field"><label>Domännamn</label><div class="val">dittforetag.se</div></div>
+        <div class="mock-btn">Lägg till domän</div>
+      </div>`
+  },
+  "domain-verify": {
+    title: "Verifiera domänen",
+    caption: "Posten läggs in hos one.com under DNS records, som TXT.",
+    render: () => `
+      <table class="mock-table">
+        <tr><th>Typ</th><th>Namn</th><th>Värde</th></tr>
+        <tr><td>TXT</td><td>@</td><td>MS=ms12345678</td></tr>
+      </table>
+      <p class="mock-note">Värdet är unikt för kundens konto – kopiera det som visas i Microsoft 365, skriv inte av exemplet ovan.</p>`
+  },
+  "user-create": {
+    title: "Ny användare",
+    caption: "Formuläret för att skapa ett mailkonto i admin center.",
+    render: () => `
+      <div class="mock">
+        <div class="mock-field"><label>Förnamn</label><div class="val">Anna</div></div>
+        <div class="mock-field"><label>Efternamn</label><div class="val">Andersson</div></div>
+        <div class="mock-field"><label>E-postadress</label><div class="val">anna@dittforetag.se</div></div>
+        <div class="mock-btn">Skapa</div>
+      </div>`
+  },
+  "user-license": {
+    title: "Tilldela licens",
+    caption: "Varje användare behöver en aktiv licens för att mailen ska fungera.",
+    render: () => `
+      <div class="mock-toggle"><span>Microsoft 365 Business Standard</span><div class="switch"></div></div>`
+  },
+  "dns-open": {
+    title: "DNS-inställningar hos one.com",
+    caption: "Vägen dit i one.com Kontrollpanelen.",
+    render: () => `
+      <div class="mock">
+        <div style="font-size:12.5px;color:var(--text2);">Kontrollpanelen → Avancerade inställningar → <strong style="font-weight:600;">DNS settings</strong> → DNS records</div>
+        <div class="mock-btn" style="margin-top:12px;">Skapa ny post</div>
+      </div>`
+  },
+  "dns-fill": {
+    title: "DNS-poster att lägga till",
+    caption: "De exakta värdena hämtas från Microsoft 365 – detta är bara exempel på hur raderna ser ut.",
+    render: () => `
+      <table class="mock-table">
+        <tr><th>Typ</th><th>Namn</th><th>Värde</th></tr>
+        <tr><td>MX</td><td>@</td><td>dittforetag-se.mail.protection...</td></tr>
+        <tr><td>TXT</td><td>@</td><td>v=spf1 include:spf.protection... -all</td></tr>
+        <tr><td>CNAME</td><td>autodiscover</td><td>autodiscover.outlook.com</td></tr>
+      </table>
+      <p class="mock-note">Finns redan en TXT-post som börjar med v=spf1 från one.com ska den bytas ut, inte ligga kvar bredvid den nya.</p>`
+  },
+  "imap-settings": {
+    title: "IMAP-migrering",
+    caption: "Anges per användare i Microsoft 365 admin center → Migration.",
+    render: () => `
+      <div class="mock">
+        <div class="mock-field"><label>Server</label><div class="val">imap.one.com</div></div>
+        <div class="mock-field"><label>Port</label><div class="val">993</div></div>
+        <div class="mock-field"><label>SSL</label><div class="val">Ja</div></div>
+      </div>
+      <p class="mock-note">Dessutom anges e-postadress och lösenord för varje konto som ska migreras. Kalender, kontakter och uppgifter följer inte med.</p>`
+  },
+  "dkim-enable": {
+    title: "Aktivera DKIM",
+    caption: "Slås på i Microsoft Defender eller Exchange admin center, innan CNAME-posterna visas.",
+    render: () => `
+      <div class="mock-toggle"><span>DKIM-signering för domänen</span><div class="switch"></div></div>
+      <table class="mock-table" style="margin-top:10px;">
+        <tr><th>Typ</th><th>Namn</th><th>Värde</th></tr>
+        <tr><td>CNAME</td><td>selector1._domainkey</td><td>selector1-dittforetag...</td></tr>
+        <tr><td>CNAME</td><td>selector2._domainkey</td><td>selector2-dittforetag...</td></tr>
+      </table>`
+  },
+  "dmarc-add": {
+    title: "DMARC-post",
+    caption: "Läggs in som TXT hos one.com. Börja försiktigt, skärp senare.",
+    render: () => `
+      <table class="mock-table">
+        <tr><th>Typ</th><th>Namn</th><th>Värde</th></tr>
+        <tr><td>TXT</td><td>_dmarc</td><td>v=DMARC1; p=none;</td></tr>
+      </table>
+      <p class="mock-note">p=none bara övervakar. Byt till p=quarantine eller p=reject när ni sett att allt fungerar som det ska.</p>`
+  }
+};
+
+const params = new URLSearchParams(location.search);
+const kund = params.get("kund");
+const isAgency = params.get("vy") === "byra";
+
+function slugify(s){
+  return s.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+}
+
+if(!kund){
+  document.getElementById("setup-card").style.display = "block";
+  document.getElementById("create-links-btn").addEventListener("click", () => {
+    const name = document.getElementById("kund-input").value.trim();
+    if(!name) return;
+    const slug = slugify(name) || "kund";
+    const base = location.origin + location.pathname;
+    document.getElementById("customer-link").value = `${base}?kund=${slug}`;
+    document.getElementById("agency-link").value = `${base}?kund=${slug}&vy=byra`;
+    document.getElementById("link-block").style.display = "block";
+  });
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-copy]");
+    if(!btn) return;
+    const input = document.getElementById(btn.getAttribute("data-copy"));
+    input.select();
+    navigator.clipboard?.writeText(input.value);
+    btn.innerHTML = '<i class="ti ti-check"></i>';
+    setTimeout(() => btn.innerHTML = '<i class="ti ti-copy"></i>', 1200);
+  });
+}
+
+const activeId = kund || "demo";
+if(isAgency){
+  document.getElementById("agency-banner").style.display = "flex";
+}
+
+const state = { checked: {}, updatedAt: null };
+let allItemIds = [];
+PHASES.forEach(p => p.items.forEach(it => allItemIds.push(it.id)));
+
+const phasesEl = document.getElementById("phases");
+
+function renderPhases(){
+  phasesEl.innerHTML = "";
+  PHASES.forEach(phase => {
+    const card = document.createElement("div");
+    card.className = "phase";
+    const header = document.createElement("div");
+    header.className = "phase-title";
+    header.innerHTML = `<i class="ti ${phase.icon}"></i><span>${phase.title}</span>`;
+    card.appendChild(header);
+
+    const list = document.createElement("div");
+    list.className = "phase-list";
+
+    phase.items.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "item" + (isAgency ? " readonly" : "") + (state.checked[item.id] ? " checked" : "");
+      row.setAttribute("data-id", item.id);
+
+      const check = document.createElement("div");
+      check.className = "check";
+      check.innerHTML = '<i class="ti ti-check"></i>';
+
+      const body = document.createElement("div");
+      body.className = "item-body";
+      const title = document.createElement("div");
+      title.className = "item-title";
+      title.textContent = item.t;
+      const desc = document.createElement("div");
+      desc.className = "item-desc";
+      desc.textContent = item.d;
+      body.appendChild(title);
+      body.appendChild(desc);
+
+      if(item.flow){
+        const flow = document.createElement("div");
+        flow.className = "flow-row";
+        let html = "";
+        if(item.flow.from){
+          html += `<span class="flow-tag flow-from"><i class="ti ti-download" aria-hidden="true"></i>Hämtas i: ${item.flow.from}</span>`;
+          html += `<i class="ti ti-arrow-right flow-arrow" aria-hidden="true"></i>`;
+        }
+        html += `<span class="flow-tag flow-to"><i class="ti ti-clipboard-check" aria-hidden="true"></i>Klistras in i: ${item.flow.to}</span>`;
+        flow.innerHTML = html;
+        body.appendChild(flow);
+      }
+
+      if(item.example){
+        const btn = document.createElement("button");
+        btn.className = "example-btn";
+        btn.innerHTML = '<i class="ti ti-photo"></i> Visa exempel';
+        btn.addEventListener("click", (e) => { e.stopPropagation(); openModal(item.example); });
+        body.appendChild(btn);
+      }
+
+      row.appendChild(check);
+      row.appendChild(body);
+
+      if(isAgency && state.checked[item.id]){
+        const tag = document.createElement("span");
+        tag.className = "done-tag";
+        tag.textContent = "Klart";
+        row.appendChild(tag);
+      }
+
+      if(!isAgency){
+        row.addEventListener("click", () => toggleItem(item.id));
+      }
+
+      list.appendChild(row);
+    });
+
+    card.appendChild(list);
+    phasesEl.appendChild(card);
+  });
+}
+
+function updateProgressUI(){
+  const done = allItemIds.filter(id => state.checked[id]).length;
+  const total = allItemIds.length;
+  document.getElementById("progress-label").textContent = `${done} av ${total} klara`;
+  document.getElementById("bar-fill").style.width = Math.round((done/total)*100) + "%";
+  document.getElementById("done-banner").style.display = done === total ? "flex" : "none";
+  const label = state.updatedAt
+    ? "Senast uppdaterad " + new Date(state.updatedAt).toLocaleString("sv-SE", {hour:"2-digit", minute:"2-digit", day:"2-digit", month:"2-digit"})
+    : "";
+  document.getElementById("updated-label").textContent = label;
+  document.getElementById("updated-label-solo").textContent = label;
+  document.getElementById("updated-label-solo").style.fontSize = "12.5px";
+  document.getElementById("updated-label-solo").style.color = "var(--text3)";
+}
+
+async function fetchState(){
+  try{
+    const res = await fetch(`/api/progress?id=${encodeURIComponent(activeId)}`);
+    const data = await res.json();
+    state.checked = data.checked || {};
+    state.updatedAt = data.updatedAt || null;
+    renderPhases();
+    updateProgressUI();
+  }catch(e){
+    console.error("Kunde inte hämta status", e);
+  }
+}
+
+async function saveState(){
+  try{
+    const res = await fetch(`/api/progress?id=${encodeURIComponent(activeId)}`, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({checked: state.checked})
+    });
+    const data = await res.json();
+    state.updatedAt = data.updatedAt;
+    updateProgressUI();
+  }catch(e){
+    console.error("Kunde inte spara status", e);
+  }
+}
+
+function toggleItem(id){
+  state.checked[id] = !state.checked[id];
+  renderPhases();
+  updateProgressUI();
+  saveState();
+}
+
+function openModal(key){
+  const ex = EXAMPLES[key];
+  if(!ex) return;
+  document.getElementById("modal-title").textContent = ex.title;
+  document.getElementById("modal-caption").textContent = ex.caption;
+  document.getElementById("modal-content").innerHTML = ex.render();
+  document.getElementById("modal-overlay").style.display = "flex";
+}
+document.getElementById("modal-close").addEventListener("click", () => {
+  document.getElementById("modal-overlay").style.display = "none";
+});
+document.getElementById("modal-overlay").addEventListener("click", (e) => {
+  if(e.target.id === "modal-overlay") document.getElementById("modal-overlay").style.display = "none";
+});
+
+renderPhases();
+updateProgressUI();
+fetchState();
+setInterval(fetchState, isAgency ? 5000 : 15000);
+</script>
+</body>
+</html>

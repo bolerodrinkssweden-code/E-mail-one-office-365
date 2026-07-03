@@ -1,0 +1,9 @@
+{
+  "name": "e-post-migrering-checklista",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interaktiv checklista för att flytta e-post från one.com till en egen Microsoft 365-klientorganisation.",
+  "dependencies": {
+    "@netlify/blobs": "^9.0.0"
+  }
+}
